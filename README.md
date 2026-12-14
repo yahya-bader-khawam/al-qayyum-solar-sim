@@ -48,12 +48,12 @@ The simulation core (`src/physics/`) is implemented in pure, deterministic TypeS
 | $r_0$ | Mean Earth–Sun distance ($1\ \text{AU}$) | $1.4959787 \times 10^{11}\ \text{m}$ |
 | $v_0$ | Mean orbital speed | $29{,}784.7\ \text{m/s}$ |
 | $c$ | Speed of light in vacuum | $2.99792458 \times 10^{8}\ \text{m/s}$ |
-| $t_c = r_0 / c$ | Light / causal transit time | $499.0048\ \text{s}$ (`08m 19s`) |
+| $`t_c = r_0 / c`$ | Light / causal transit time | $499.0048\ \text{s}$ (`08m 19s`) |
 | $R_E$ | Mean Earth radius | $6.371 \times 10^{6}\ \text{m}$ |
-| $A_E = 4\pi R_E^2$ | Earth surface area | $5.10064 \times 10^{14}\ \text{m}^2$ |
+| $`A_E = 4\pi R_E^2`$ | Earth surface area | $5.10064 \times 10^{14}\ \text{m}^2$ |
 | $S_0$ | Total Solar Irradiance (1 AU) | $1{,}361\ \text{W/m}^2$ |
 | $\sigma$ | Stefan–Boltzmann constant | $5.670374 \times 10^{-8}\ \text{W m}^{-2}\,\text{K}^{-4}$ |
-| $f_{\text{ocean}},\ f_{\text{land}}$ | Planetary surface fractions | $0.71,\ 0.29$ |
+| $`f_{\text{ocean}},\ f_{\text{land}}`$ | Planetary surface fractions | $0.71,\ 0.29$ |
 | $P_{\text{geo}}$ | Global geothermal flux ($47\ \text{TW} / A_E$) | $0.092145\ \text{W/m}^2$ |
 | $P_{\text{human}}$ | Global human primary power ($20\ \text{TW} / A_E$) | $0.039211\ \text{W/m}^2$ |
 
@@ -63,13 +63,17 @@ The simulation core (`src/physics/`) is implemented in pure, deterministic TypeS
 
 When a zero-solar-flux scenario begins at $t_{\text{event}}$, a spherical causal wavefront expands outward from the origin at the speed of light:
 
-$$R_{\text{wave}}(\Delta t) = c \cdot \Delta t, \qquad \text{causalProgress} = \frac{R_{\text{wave}}}{r_0}$$
+```math
+R_{\text{wave}}(\Delta t) = c \cdot \Delta t, \qquad \text{causalProgress} = \frac{R_{\text{wave}}}{r_0}
+```
 
 Earth's heliocentric position $\vec{r}(t)$ and velocity $\vec{v}(t)$ are integrated with symplectic **Velocity Verlet** stepping (with exact event-splitting across the causal horizon $R_{\text{wave}} = \|\vec{r}\|$):
 
-$$\vec{a}(t) = \begin{cases} -\dfrac{G M_\odot}{\|\vec{r}\|^3}\,\vec{r}, & R_{\text{wave}} < \|\vec{r}\| \quad (\text{gravitationally bound}) \\[10pt] \vec{0}, & R_{\text{wave}} \ge \|\vec{r}\| \quad (\text{unbound tangential drift at } v_0 \approx 29.78\ \text{km/s}) \end{cases}$$
+```math
+\vec{a}(t) = \begin{cases} -\dfrac{G M_\odot}{\|\vec{r}\|^3}\,\vec{r}, & R_{\text{wave}} < \|\vec{r}\| \quad (\text{gravitationally bound}) \\[10pt] \vec{0}, & R_{\text{wave}} \ge \|\vec{r}\| \quad (\text{unbound tangential drift at } v_0 \approx 29.78\ \text{km/s}) \end{cases}
+```
 
-Likewise, the local effective solar fraction $f_{\text{eff}}(t)$ remains at its prior value until the exact crossing at $t_c = r_0 / c \approx 499.0\ \text{s}$ (`08m 19s`), when both local solar flux and central gravitational acceleration drop to zero simultaneously.
+Likewise, the local effective solar fraction $f_{\text{eff}}(t)$ remains at its prior value until the exact crossing at $`t_c = r_0 / c \approx 499.0\ \text{s}`$ (`08m 19s`), when both local solar flux and central gravitational acceleration drop to zero simultaneously.
 
 ---
 
@@ -79,36 +83,57 @@ The climate solver tracks three coupled state variables—global mean surface te
 
 #### 1. Surface Energy Balance (Stefan–Boltzmann + Coupled $0.71 / 0.29$ Ocean/Land Budget)
 
-$$C_s \frac{dT_s}{dt} = \frac{f_{\text{eff}}\, S_0 \bigl(1 - \alpha(T_s)\bigr)}{4} + f_{\text{ocean}}\, F_{\text{ocean/cond}} + f_{\text{land}}\, P_{\text{geo}} + m_{\text{human}}\, P_{\text{human}} - \varepsilon_{\text{eff}}(T_s)\,\sigma\, T_s^4$$
+```math
+C_s \frac{dT_s}{dt} = \frac{f_{\text{eff}}\, S_0 \bigl(1 - \alpha(T_s)\bigr)}{4} + f_{\text{ocean}}\, F_{\text{ocean/cond}} + f_{\text{land}}\, P_{\text{geo}} + m_{\text{human}}\, P_{\text{human}} - \varepsilon_{\text{eff}}(T_s)\,\sigma\, T_s^4
+```
 
 - $C_s = 1.5 \times 10^7\ \text{J m}^{-2}\,\text{K}^{-1}$ (effective land + atmospheric boundary-layer heat capacity)
 - $C_o = 4.0 \times 10^8\ \text{J m}^{-2}\,\text{K}^{-1}$ (active upper ocean mixed layer)
-- Area-weighted geothermal conservation ensures that in cryogenic steady state ($F_{\text{cond}} \to P_{\text{geo}}$), total internal heat input equals exact $f_{\text{ocean}} P_{\text{geo}} + f_{\text{land}} P_{\text{geo}} = 1.00 \cdot P_{\text{geo}}$ (`47 TW`).
+- Area-weighted geothermal conservation ensures that in cryogenic steady state ($`F_{\text{cond}} \to P_{\text{geo}}`$), total internal heat input equals exact $`f_{\text{ocean}} P_{\text{geo}} + f_{\text{land}} P_{\text{geo}} = 1.00 \cdot P_{\text{geo}}`$ (`47 TW`).
 
 #### 2. Cubic Smoothstep Ice-Albedo Feedback $\alpha(T_s)$
 
 With warm threshold $T_{\text{warm}} = 283.5\ \text{K}$ and fully glaciated threshold $T_{\text{cold}} = 255.0\ \text{K}$:
 
-$$u = \operatorname{clamp}\!\left(\frac{T_{\text{warm}} - T_s}{T_{\text{warm}} - T_{\text{cold}}},\; 0,\; 1\right), \qquad \alpha(T_s) = 0.30 + 0.32\,\bigl(3u^2 - 2u^3\bigr)$$
+```math
+u = \operatorname{clamp}\!\left(\frac{T_{\text{warm}} - T_s}{T_{\text{warm}} - T_{\text{cold}}},\; 0,\; 1\right), \qquad \alpha(T_s) = 0.30 + 0.32\,\bigl(3u^2 - 2u^3\bigr)
+```
 
 This yields exact $\alpha = 0.30$ at $288.15\ \text{K}$, preserves a stable warm branch at $93\%$ solar output (`−7%`), crosses the runaway ice-albedo bifurcation at $92\%$ solar output (`−8%`), and saturates at $\alpha = 0.62$ on the Snowball Earth branch (`−50.2 °C`).
 
-#### 3. Piecewise Smooth Effective Emissivity $\varepsilon_{\text{eff}}(T_s)$
+#### 3. Piecewise Smooth Effective Emissivity $`\varepsilon_{\text{eff}}(T_s)`$
 
 As cooling dries out atmospheric water vapor and subsequently precipitates greenhouse and bulk gases, effective infrared emissivity rises smoothly from Earth's greenhouse baseline ($0.6095$) toward a bare blackbody ($1.00$):
 
-$$\varepsilon_{\text{eff}}(T_s) = \begin{cases} 0.6095, & T_s \ge 288.15\ \text{K} \\ \operatorname{smoothstep}(0.6095 \to 0.85), & 223\ \text{K} \le T_s < 288.15\ \text{K} \\ 0.85, & 195\ \text{K} \le T_s < 223\ \text{K} \\ \operatorname{smoothstep}(0.85 \to 1.00), & 90\ \text{K} \le T_s < 195\ \text{K} \\ 1.00, & T_s < 90\ \text{K} \end{cases}$$
+```math
+\varepsilon_{\text{eff}}(T_s) = \begin{cases} 0.6095, & T_s \ge 288.15\ \text{K} \\ \operatorname{smoothstep}(0.6095 \to 0.85), & 223\ \text{K} \le T_s < 288.15\ \text{K} \\ 0.85, & 195\ \text{K} \le T_s < 223\ \text{K} \\ \operatorname{smoothstep}(0.85 \to 1.00), & 90\ \text{K} \le T_s < 195\ \text{K} \\ 1.00, & T_s < 90\ \text{K} \end{cases}
+```
 
 #### 4. Open-Ocean Coupling, Stefan Sea-Ice Growth & Frost Insulation
 
-- **Open ocean ($T_s \ge T_{\text{freeze}} = 271.3\ \text{K}$):**
-  $$F_{\text{ocean}} = \gamma_{\text{open}}(T_o - T_s), \qquad C_o \frac{dT_o}{dt} = P_{\text{geo}} - F_{\text{ocean}}, \qquad \gamma_{\text{open}} = 15\ \text{W m}^{-2}\,\text{K}^{-1}$$
-- **Frozen ocean ($T_s < T_{\text{freeze}} = 271.3\ \text{K}$):** Sea ice thickens via Stefan's conductive growth law ($k_{\text{ice}} = 2.2\ \text{W m}^{-1}\,\text{K}^{-1}$, $\rho_{\text{ice}} = 917\ \text{kg/m}^3$, $L_f = 3.34 \times 10^5\ \text{J/kg}$, $h_{\min} = 0.05\ \text{m}$) combined with a physically parameterized snow and cryogenic atmospheric-frost thermal resistance blanket:
-  $$\frac{dh_{\text{ice}}}{dt} = \frac{F_{\text{cond}} - P_{\text{geo}}}{\rho_{\text{ice}} L_f}$$
+- **Open ocean ($`T_s \ge T_{\text{freeze}} = 271.3\ \text{K}`$):**
+
+  ```math
+  F_{\text{ocean}} = \gamma_{\text{open}}(T_o - T_s), \qquad C_o \frac{dT_o}{dt} = P_{\text{geo}} - F_{\text{ocean}}, \qquad \gamma_{\text{open}} = 15\ \text{W m}^{-2}\,\text{K}^{-1}
+  ```
+
+- **Frozen ocean ($`T_s < T_{\text{freeze}} = 271.3\ \text{K}`$):** Sea ice thickens via Stefan's conductive growth law ($k_{\text{ice}} = 2.2\ \text{W m}^{-1}\,\text{K}^{-1}$, $\rho_{\text{ice}} = 917\ \text{kg/m}^3$, $L_f = 3.34 \times 10^5\ \text{J/kg}$, $h_{\min} = 0.05\ \text{m}$) combined with a physically parameterized snow and cryogenic atmospheric-frost thermal resistance blanket:
+
+  ```math
+  \frac{dh_{\text{ice}}}{dt} = \frac{F_{\text{cond}} - P_{\text{geo}}}{\rho_{\text{ice}} L_f}
+  ```
+
   Over centuries (`~500–1,000 years`), conductive flux through the thickening ice-and-frost layer decays smoothly toward $P_{\text{geo}}$ without stiff ODE instability, converging to the exact geothermal radiative floor:
-  $$T_{\text{eq,0}} = \left(\frac{P_{\text{geo}}}{\sigma}\right)^{1/4} \approx 35.70\ \text{K} \approx -237.45\ ^\circ\text{C}$$
+
+  ```math
+  T_{\text{eq,0}} = \left(\frac{P_{\text{geo}}}{\sigma}\right)^{1/4} \approx 35.70\ \text{K} \approx -237.45\ ^\circ\text{C}
+  ```
+
   Adding $20\ \text{TW}$ of human primary power ($1\times$) shifts the equilibrium to:
-  $$T_{\text{eq,1x}} = \left(\frac{P_{\text{geo}} + P_{\text{human}}}{\sigma}\right)^{1/4} \approx 39.01\ \text{K} \approx -234.14\ ^\circ\text{C} \qquad (\Delta T \approx +3.31\ ^\circ\text{C})$$
+
+  ```math
+  T_{\text{eq,1x}} = \left(\frac{P_{\text{geo}} + P_{\text{human}}}{\sigma}\right)^{1/4} \approx 39.01\ \text{K} \approx -234.14\ ^\circ\text{C} \qquad (\Delta T \approx +3.31\ ^\circ\text{C})
+  ```
 
 ---
 
@@ -116,7 +141,9 @@ $$\varepsilon_{\text{eff}}(T_s) = \begin{cases} 0.6095, & T_s \ge 288.15\ \text{
 
 Partial pressures of nitrogen ($\text{N}_2$) and oxygen ($\text{O}_2$) are governed by the Clausius–Clapeyron saturation vapor pressure relation ($R = 8.3145\ \text{J mol}^{-1}\,\text{K}^{-1}$):
 
-$$P_i(T_s) = \min\!\left(P_{i,0},\; \exp\!\left[-\frac{\Delta H_{\text{vap},i}}{R}\left(\frac{1}{T_s} - \frac{1}{T_{\text{boil},i}}\right)\right]\right)$$
+```math
+P_i(T_s) = \min\!\left(P_{i,0},\; \exp\!\left[-\frac{\Delta H_{\text{vap},i}}{R}\left(\frac{1}{T_s} - \frac{1}{T_{\text{boil},i}}\right)\right]\right)
+```
 
 | Component | Baseline $P_{i,0}$ | Boiling Point $T_{\text{boil}}$ | Enthalpy $\Delta H_{\text{vap}}$ |
 | --- | --- | --- | --- |
@@ -124,7 +151,7 @@ $$P_i(T_s) = \min\!\left(P_{i,0},\; \exp\!\left[-\frac{\Delta H_{\text{vap},i}}{
 | $\text{O}_2$ | $0.21\ \text{atm}$ | $90.19\ \text{K}$ | $6{,}820\ \text{J/mol}$ |
 | Trace ($\text{Ar}$, etc.) | $0.01 \cdot \operatorname{clamp}((T_s - 80)/10,\; 0,\; 1)\ \text{atm}$ | — | — |
 
-Total pressure $P_{\text{atm}} = P_{\text{N}_2} + P_{\text{O}_2} + P_{\text{trace}}$ classifies the atmospheric phase:
+Total pressure $`P_{\text{atm}} = P_{\text{N}_2} + P_{\text{O}_2} + P_{\text{trace}}`$ classifies the atmospheric phase:
 - **`BREATHABLE`**: $P_{\text{atm}} > 0.85\ \text{atm}$
 - **`LIQUID AIR RAIN`**: $0.15 < P_{\text{atm}} \le 0.85\ \text{atm}$
 - **`AIR SNOWOUT`**: $0.005 < P_{\text{atm}} \le 0.15\ \text{atm}$
@@ -152,7 +179,7 @@ To keep the physics transparent and peer-auditable, four important modeling boun
 1. **General Relativity Spacetime Curvature vs. Newtonian Causal-Shell Approximation:**  
    In General Relativity, local stress-energy conservation ($\nabla_\mu T^{\mu\nu} = 0$) prohibits a star's mass from vanishing instantaneously; physically realizable changes in mass-energy distribution propagate as gravitational waves in spacetime curvature at speed $c$. This simulator uses a Newtonian $1/r^2$ potential gated by an expanding relativistic light-cone shell ($R_{\text{wave}} = c\Delta t$) to demonstrate the exact `499.0 s` (`08m 19s`) causal transit delay cleanly as a pedagogical boundary-value thought experiment.
 2. **Absorbed (`121,500 TW`) vs. Incident (`173,500 TW`) Solar Flux:**  
-   At 1 AU ($S_0 = 1{,}361\ \text{W/m}^2$), Earth's cross-sectional disk intercepts $\pi R_E^2 S_0 \approx 173{,}500\ \text{TW}$ of top-of-atmosphere sunlight. At Earth's baseline planetary Bond albedo ($\alpha_0 = 0.30$), roughly $30\%$ is reflected directly back to space and $(1 - 0.30)\,\pi R_E^2 S_0 \approx \mathbf{121{,}500\ \text{TW}}$ is absorbed to power the climate system, hydrological cycle, and biosphere. Comparing human primary power (`~20 TW`, a generous upper bound on global 2020s consumption) against absorbed solar sustenance gives the `0.016%` ratio displayed in the telemetry HUD.
+   At 1 AU ($S_0 = 1{,}361\ \text{W/m}^2$), Earth's cross-sectional disk intercepts $`\pi R_E^2 S_0 \approx 173{,}500\ \text{TW}`$ of top-of-atmosphere sunlight. At Earth's baseline planetary Bond albedo ($\alpha_0 = 0.30$), roughly $30\%$ is reflected directly back to space and $`(1 - 0.30)\,\pi R_E^2 S_0 \approx \mathbf{121{,}500\ \text{TW}}`$ is absorbed to power the climate system, hydrological cycle, and biosphere. Comparing human primary power (`~20 TW`, a generous upper bound on global 2020s consumption) against absorbed solar sustenance gives the `0.016%` ratio displayed in the telemetry HUD.
 3. **Geothermal Heat Flux (`47 TW`):**  
    Earth's internal radiogenic and primordial heat flux totals roughly `47 TW` globally ($\approx 0.0921\ \text{W/m}^2$ averaged over $A_E$). While negligible next to `121,500 TW` of absorbed sunlight, it is over twice total human energy consumption and establishes Earth's bare radiative equilibrium floor near `35.7 K` (`−237.4 °C`) once sunlight ceases.
 4. **The Continental Cold-Trap Effect:**  
