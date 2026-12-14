@@ -1,4 +1,4 @@
-# AL-QAYYUM // Solar Sustenance Simulator
+# Solar Sustenance Simulator
 
 An interactive, open-source 3D astrophysical and planetary-climate simulation built to study **relativistic causal delay**, **radiative thermal collapse**, **human energy scale** (`20 TW` vs `121,500 TW`), and the **−8% Snowball Earth tipping point**—paired with analytical reflection (*Tafakkur*) on Allah's Name **Al-Qayyum** (*The Self-Subsisting Sustainer of All Existence*).
 
